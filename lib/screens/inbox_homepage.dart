@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:pmobile913/api/empresas_api.dart';
 import 'package:pmobile913/api/nekos_api.dart';
 import 'package:pmobile913/domain/empresa.dart';
+import 'package:pmobile913/provider/favorito_provider.dart';
 import 'package:pmobile913/widget/container_contato_chat.dart';
 
 class Inbox extends StatefulWidget {
@@ -36,6 +38,9 @@ class _InboxState extends State<Inbox> {
 
   @override
   Widget build(BuildContext context) {
+    // LÊ os favoritos do Provider
+    final favoritos = context.watch<FavoritoProvider>().favoritos;
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -51,6 +56,16 @@ class _InboxState extends State<Inbox> {
                 ),
               ),
             ),
+            Row(
+              children: [
+                Icon(Icons.star, color: Colors.yellowAccent),
+                SizedBox(width: 4),
+                Text(
+                  favoritos.length.toString(),
+                  style: TextStyle(color: Colors.white, fontSize: 18),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -60,7 +75,14 @@ class _InboxState extends State<Inbox> {
         builder: (context, snapshot) {
           if (snapshot.hasData) {
             List<Empresa> listaEmpresas = snapshot.requireData;
-            return buildListView(listaEmpresas);
+
+            // Favoritas primeiro
+            final ordenada = [
+              ...listaEmpresas.where((e) => favoritos.contains(e.id)),
+              ...listaEmpresas.where((e) => !favoritos.contains(e.id)),
+            ];
+
+            return buildListView(ordenada);
           }
 
           return Center(child: CircularProgressIndicator());

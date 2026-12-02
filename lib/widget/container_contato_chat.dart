@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:pmobile913/domain/empresa.dart';
+import 'package:pmobile913/provider/favorito_provider.dart';
 import 'package:pmobile913/screens/inbox_chat.dart';
 
 class ContainerContato extends StatefulWidget {
@@ -14,6 +16,9 @@ class ContainerContato extends StatefulWidget {
 class _ContainerContatoState extends State<ContainerContato> {
   @override
   Widget build(BuildContext context) {
+    // LÊ do Provider se a empresa é favorita
+    final isFavorito = context.watch<FavoritoProvider>().isFavorito(widget.empresa.id);
+
     return InkWell(
       onTap: () {
         Navigator.push(
@@ -55,9 +60,16 @@ class _ContainerContatoState extends State<ContainerContato> {
             widget.empresa.informacao,
             style: TextStyle(color: Colors.white70, fontSize: 15),
           ),
-          trailing: Text(
-            widget.empresa.horario,
-            style: TextStyle(color: Colors.white, fontSize: 15),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isFavorito) Icon(Icons.star, color: Colors.yellowAccent, size: 20),
+              SizedBox(width: 6),
+              Text(
+                widget.empresa.horario,
+                style: TextStyle(color: Colors.white, fontSize: 15),
+              ),
+            ],
           ),
         ),
       ),

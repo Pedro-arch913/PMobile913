@@ -7,11 +7,16 @@ import 'package:pmobile913/screens/search_homepage.dart';
 import 'package:pmobile913/screens/inbox_homepage.dart';
 import 'package:pmobile913/screens/profile.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
+import 'package:pmobile913/provider/favorito_provider.dart';
 
 Future<void> main() async {
-  // WidgetsFlutterBinding.ensureInitialized();
-  // await dotenv.load(fileName: ".env");
-  runApp(const MainApp());
+   runApp(
+    ChangeNotifierProvider(
+      create: (_) => FavoritoProvider(),
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatefulWidget {

@@ -1,3 +1,7 @@
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:provider/provider.dart';
+import 'package:pmobile913/provider/favorito_provider.dart';
+import 'package:pmobile913/screens/mapa_empresa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart';
@@ -102,8 +106,30 @@ class _ChatState extends State<Chat> {
     super.dispose();
   }
 
+    Future<void> _abrirMapa() async {
+    LatLng destino = const LatLng(Empresa.latitudePadrao, Empresa.longitudePadrao);
+
+    if (futureEmpresa != null) {
+      try {
+        final empresa = await futureEmpresa!;
+        destino = LatLng(empresa.latitude, empresa.longitude);
+      } catch (_) {}
+    }
+
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MapaEmpresa(nomeEmpresa: widget.name, destino: destino),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+        final favoritos = context.watch<FavoritoProvider>();
+    final id = widget.empresaId;
+    final isFavorito = id != null && favoritos.isFavorito(id);
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -112,12 +138,29 @@ class _ChatState extends State<Chat> {
           onPressed: () => Navigator.pop(context),
         ),
         title: buildTitulo(),
-        actions: [
+                actions: [
+          IconButton(
+            icon: Icon(Icons.location_on, color: Colors.white),
+            onPressed: _abrirMapa,
+          ),
+          if (id != null)
+            IconButton(
+              icon: Icon(
+                isFavorito ? Icons.star : Icons.star_border,
+                color: isFavorito ? Colors.yellowAccent : Colors.white,
+              ),
+              onPressed: () {
+                context.read<FavoritoProvider>().alternar(id);
+              },
+            ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 10),
             child: CircleAvatar(
               backgroundImage: NetworkImage(widget.avatar),
               backgroundColor: Color(0x7CFFFFFF),
+            ),
+          ),
+        ],
             ),
           ),
         ],

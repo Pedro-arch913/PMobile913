@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pmobile913/api/profile_api.dart';
 import 'package:pmobile913/domain/profile.dart';
+import 'package:pmobile913/provider/profile_provider.dart';
 import 'package:pmobile913/screens/map_profile.dart';
+import 'package:provider/provider.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -48,7 +50,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Profile profile = snapshot.requireData;
             return buildListView(profile);
           } else if (snapshot.hasError) {
-            return Center(
+            return const Center(
               child: Text(
                 "Erro ao carregar dados",
                 style: TextStyle(color: Colors.white),
@@ -62,6 +64,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget buildListView(Profile profile) {
+    // LEITURA DO PROVIDER
+    final profileProvider = context.watch<ProfileProvider>();
+
     return ListView(
       children: [
         Padding(
@@ -116,13 +121,30 @@ class _ProfilePageState extends State<ProfilePage> {
                 style: const TextStyle(color: Colors.white),
               ),
               Text(
-                'location: ${profile.location}',
+                'Location: ${profile.location}',
                 style: const TextStyle(color: Colors.white),
               ),
+
+
+              // EXIBIÇÃO DOS DADOS RECUPERADOS DO PROVIDER
+              Text(
+                profileProvider.hasLocalizacao()
+                    ? 'GPS Atual: ${profileProvider.localizacaoAtual!.latitude.toStringAsFixed(4)}, ${profileProvider.localizacaoAtual!.longitude.toStringAsFixed(4)}'
+                    : 'GPS Atual: Não registrado (abra o mapa)',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              if (profileProvider.distanciaIfal != null)
+                Text(
+                  'Distância até o IFAL: ${profileProvider.distanciaIfal!.toStringAsFixed(2)} km',
+                  style: const TextStyle(color: Colors.white),
+                ),
             ],
           ),
         ),
-        SizedBox(height: 15),
+        const SizedBox(height: 15),
         Container(
           alignment: Alignment.center,
           child: ElevatedButton(
@@ -134,10 +156,33 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               );
             },
-            child: const Text('Sua localização',
-                style: TextStyle(color: Color(0xFFFFFFFF))),
+            child: const Text(
+              'Sua localização',
+              style: TextStyle(color: Color(0xFFFFFFFF)),
+            ),
           ),
-        )
+        ),
+        // Lista de histórico (igual ao ListView.builder da FavoritePage)
+        if (profileProvider.historicoLocalizacoes.isNotEmpty) ...[
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 20, 16, 8),
+            child: Text(
+              'Histórico de Localizações:',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ),
+          ),
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: profileProvider.historicoLocalizacoes.length,
+            itemBuilder: (context, i) {
+              return ListTile(
+                leading: const Icon(Icons.location_on, color: Color(0xFFff6b00)),
+                title: Text(profileProvider.historicoLocalizacoes[i]),
+              );
+            },
+          ),
+        ],
       ],
     );
   }

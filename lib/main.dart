@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pmobile913/provider/profile_provider.dart';
 import 'package:pmobile913/screens/history_homepage.dart';
 import 'package:pmobile913/screens/home.dart';
 import 'package:pmobile913/screens/map_profile.dart';
@@ -7,11 +8,19 @@ import 'package:pmobile913/screens/search_homepage.dart';
 import 'package:pmobile913/screens/inbox_homepage.dart';
 import 'package:pmobile913/screens/profile.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
 
 Future<void> main() async {
   // WidgetsFlutterBinding.ensureInitialized();
   // await dotenv.load(fileName: ".env");
-  runApp(const MainApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ProfileProvider()),
+      ],
+      child: const MainApp(),
+    ),
+  );
 }
 
 class MainApp extends StatefulWidget {
@@ -39,7 +48,7 @@ class _MainAppState extends State<MainApp> {
 
       home: Scaffold(
         bottomNavigationBar: BottomNavigationBar(
-          backgroundColor: Color(0xFF2d2d2d),
+          backgroundColor: const Color(0xFF2d2d2d),
           currentIndex: _selectedIndex,
           selectedItemColor: Colors.deepOrange,
           unselectedItemColor: Colors.white,
@@ -50,7 +59,7 @@ class _MainAppState extends State<MainApp> {
               _selectedIndex = index;
             });
           },
-          items: [
+          items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.house_outlined),
               activeIcon: Icon(Icons.house),
@@ -76,7 +85,6 @@ class _MainAppState extends State<MainApp> {
               activeIcon: Icon(Icons.person),
               label: 'Perfil',
             ),
-
           ],
         ),
         body: IndexedStack(

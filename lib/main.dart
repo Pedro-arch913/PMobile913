@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:pmobile913/screens/history_homepage.dart';
-import 'package:pmobile913/screens/home.dart';
-import 'package:pmobile913/screens/map_profile.dart';
-import 'package:pmobile913/screens/request_page.dart';
-import 'package:pmobile913/screens/search_homepage.dart';
-import 'package:pmobile913/screens/inbox_homepage.dart';
-import 'package:pmobile913/screens/profile.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
 import 'package:pmobile913/provider/favorito_provider.dart';
+import 'package:pmobile913/screens/history_homepage.dart';
+import 'package:pmobile913/screens/home.dart';
+import 'package:pmobile913/screens/inbox_homepage.dart';
+import 'package:pmobile913/screens/profile.dart';
+import 'package:pmobile913/screens/search_homepage.dart';
 
 Future<void> main() async {
-   runApp(
-    ChangeNotifierProvider(
-      create: (_) => FavoritoProvider(),
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Carrega a chave da API do chatbot. Se o .env não existir, o app abre
+  // normalmente e só o chat mostra um aviso.
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {}
+
+  runApp(
+    MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => FavoritoProvider())],
       child: const MainApp(),
     ),
   );
@@ -33,7 +39,6 @@ class _MainAppState extends State<MainApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-
       theme: ThemeData(
         colorScheme: const ColorScheme.dark(
           primary: Color(0xFF121212),
@@ -41,21 +46,16 @@ class _MainAppState extends State<MainApp> {
         ),
         scaffoldBackgroundColor: const Color(0xFF121212),
       ),
-
       home: Scaffold(
         bottomNavigationBar: BottomNavigationBar(
-          backgroundColor: Color(0xFF2d2d2d),
+          backgroundColor: const Color(0xFF2d2d2d),
           currentIndex: _selectedIndex,
           selectedItemColor: Colors.deepOrange,
           unselectedItemColor: Colors.white,
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-          onTap: (int index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
-          items: [
+          onTap: (int index) => setState(() => _selectedIndex = index),
+          items: const [
             BottomNavigationBarItem(
               icon: Icon(Icons.house_outlined),
               activeIcon: Icon(Icons.house),
@@ -81,12 +81,11 @@ class _MainAppState extends State<MainApp> {
               activeIcon: Icon(Icons.person),
               label: 'Perfil',
             ),
-
           ],
         ),
         body: IndexedStack(
           index: _selectedIndex,
-          children: [
+          children: const [
             InicialPage(),
             SearchHomePage(),
             Inbox(),

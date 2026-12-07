@@ -4,7 +4,6 @@ import 'package:pmobile913/provider/favorito_provider.dart';
 import 'package:pmobile913/screens/mapa_empresa.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:http/http.dart';
 import 'package:pmobile913/widget/build_message_chat.dart';
 import 'package:pmobile913/api/chatbot_api.dart';
 import 'package:pmobile913/api/empresas_api.dart';
@@ -42,7 +41,7 @@ class _ChatState extends State<Chat> {
   @override
   void initState() {
     super.initState();
-    final apiKey = dotenv.get('API_KEY');
+    final apiKey = dotenv.maybeGet('API_KEY') ?? '';
     chatbotService = OpenRouterChatbotService(apiKey: apiKey);
 
     systemPrompt = ProfissionalPrompts.criarPromptPersonalizado(
@@ -85,8 +84,10 @@ class _ChatState extends State<Chat> {
         historico: _historicoAPI,
       );
 
+      if (!mounted) return;
       _adicionarMensagem(texto: resposta, isMe: false);
     } catch (e) {
+      if (!mounted) return;
       _adicionarMensagem(
         texto: 'Desculpe, tive um problema. Pode tentar novamente?',
         isMe: false,
@@ -96,7 +97,7 @@ class _ChatState extends State<Chat> {
         SnackBar(content: Text('Erro: $e'), backgroundColor: Colors.red),
       );
     } finally {
-      setState(() => _carregando = false);
+      if (mounted) setState(() => _carregando = false);
     }
   }
 
@@ -106,7 +107,7 @@ class _ChatState extends State<Chat> {
     super.dispose();
   }
 
-    Future<void> _abrirMapa() async {
+  Future<void> _abrirMapa() async {
     LatLng destino = const LatLng(Empresa.latitudePadrao, Empresa.longitudePadrao);
 
     if (futureEmpresa != null) {
@@ -127,7 +128,7 @@ class _ChatState extends State<Chat> {
 
   @override
   Widget build(BuildContext context) {
-        final favoritos = context.watch<FavoritoProvider>();
+    final favoritos = context.watch<FavoritoProvider>();
     final id = widget.empresaId;
     final isFavorito = id != null && favoritos.isFavorito(id);
     return Scaffold(
@@ -138,7 +139,7 @@ class _ChatState extends State<Chat> {
           onPressed: () => Navigator.pop(context),
         ),
         title: buildTitulo(),
-                actions: [
+        actions: [
           IconButton(
             icon: Icon(Icons.location_on, color: Colors.white),
             onPressed: _abrirMapa,
@@ -158,9 +159,6 @@ class _ChatState extends State<Chat> {
             child: CircleAvatar(
               backgroundImage: NetworkImage(widget.avatar),
               backgroundColor: Color(0x7CFFFFFF),
-            ),
-          ),
-        ],
             ),
           ),
         ],

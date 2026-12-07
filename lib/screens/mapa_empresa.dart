@@ -41,7 +41,12 @@ class _MapaEmpresaState extends State<MapaEmpresa> {
       );
     }
 
-    return await Geolocator.getCurrentPosition();
+    return await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 15),
+      ),
+    );
   }
 
   double _zoomPorDistancia(double km) {
@@ -93,7 +98,6 @@ class _MapaEmpresaState extends State<MapaEmpresa> {
           final pos = snapshot.requireData;
           final minhaLocalizacao = LatLng(pos.latitude, pos.longitude);
 
-         
           final distancia = Geolocator.distanceBetween(
             minhaLocalizacao.latitude,
             minhaLocalizacao.longitude,
@@ -118,7 +122,6 @@ class _MapaEmpresaState extends State<MapaEmpresa> {
             ),
           };
 
-          
           final centro = LatLng(
             (minhaLocalizacao.latitude + widget.destino.latitude) / 2,
             (minhaLocalizacao.longitude + widget.destino.longitude) / 2,
@@ -132,8 +135,8 @@ class _MapaEmpresaState extends State<MapaEmpresa> {
               zoom: _zoomPorDistancia(km),
             ),
             onMapCreated: (controller) async {
-              
               await Future.delayed(const Duration(milliseconds: 500));
+              if (!mounted) return;
               controller.showMarkerInfoWindow(const MarkerId('destino'));
             },
           );
@@ -141,4 +144,4 @@ class _MapaEmpresaState extends State<MapaEmpresa> {
       ),
     );
   }
-}
+}

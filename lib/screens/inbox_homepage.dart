@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:pmobile913/screens/map_person.dart';
 import 'package:pmobile913/api/empresas_api.dart';
 import 'package:pmobile913/api/nekos_api.dart';
 import 'package:pmobile913/domain/empresa.dart';
@@ -75,18 +76,31 @@ class _InboxState extends State<Inbox> {
         builder: (context, snapshot) {
           if (snapshot.hasData) {
             List<Empresa> listaEmpresas = snapshot.requireData;
-
             // Favoritas primeiro
             final ordenada = [
               ...listaEmpresas.where((e) => favoritos.contains(e.id)),
               ...listaEmpresas.where((e) => !favoritos.contains(e.id)),
             ];
-
             return buildListView(ordenada);
           }
-
           return Center(child: CircularProgressIndicator());
         },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: const Color(0xFFff6b00),
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const MapPerson(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.map, color: Colors.white),
+        label: const Text(
+          'Ver Mapa',
+          style: TextStyle(color: Colors.white),
+        ),
       ),
     );
   }
